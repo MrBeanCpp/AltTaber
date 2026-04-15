@@ -1,0 +1,37 @@
+name: Build AltTaber
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Qt6
+        uses: jurplel/qt-action@v3
+        with:
+          version: '6.7.0'
+          modules: 'qtbase qttools'
+          tools: 'cmake ninja'
+
+      - name: Configure CMake
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: |
+          cmake --build build --parallel
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AltTaber-exe
+          path: build/*.exe
+          retention-days: 7
